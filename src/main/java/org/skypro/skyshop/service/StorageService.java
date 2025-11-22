@@ -1,5 +1,6 @@
 package org.skypro.skyshop.service;
 
+import org.skypro.skyshop.exception.NoSuchProductException;
 import org.skypro.skyshop.model.article.Article;
 import org.skypro.skyshop.model.product.Product;
 import org.skypro.skyshop.model.product.SimpleProduct;
@@ -32,7 +33,11 @@ public  Collection<Product>getAllProducts() {
         return products.values();
     }
 
-    public Optional<Product> getProductById(UUID id) {
-        return Optional.ofNullable(products.get(id));
+    public Optional<Product> getProductById(UUID id) throws NoSuchProductException {
+        Optional<Product> product = Optional.ofNullable(products.get(id));
+        if (product.isEmpty()) {
+            throw new NoSuchProductException("Товар с данным ID не найден");
+        }
+        return product;
     }
 }

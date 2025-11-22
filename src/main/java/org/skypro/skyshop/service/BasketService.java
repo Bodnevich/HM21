@@ -1,7 +1,9 @@
 package org.skypro.skyshop.service;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
+import org.skypro.skyshop.exception.NoSuchProductException;
 import org.skypro.skyshop.model.basket.ProductBasket;
 import org.skypro.skyshop.model.product.Product;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,7 +13,6 @@ import org.springframework.stereotype.Service;
 public class BasketService {
     private final ProductBasket productBasket;
     private final StorageService storageService;
-    private java.util.stream.Collectors Collectors;
 
     @Autowired
     public BasketService(ProductBasket productBasket, StorageService storageService) {
@@ -19,15 +20,12 @@ public class BasketService {
         this.storageService = storageService;
     }
 
-    public void addProductToBasket (UUID productId) {
+    public void addProductToBasket(UUID productId) throws NoSuchProductException {
         Optional<Product> productOpt = storageService.getProductById(productId);
-
-        if (productOpt.isPresent()) {
-            productBasket.addProduct(productId);
-        } else {
-            throw new IllegalArgumentException("Нет продукта с таким ID.");
+        if (!productOpt.isPresent()) {
+            throw new NoSuchProductException("Товар с данным ID не найден");
         }
-
+        productBasket.addProduct(productId);
     }
 
     public UserBasket getUserBasket() {
